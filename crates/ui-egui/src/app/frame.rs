@@ -5,6 +5,11 @@ use std::time::{Duration, Instant};
 impl SlideApp {
     /// AutoRecover on a monotonic deadline, even when nothing is painted.
     pub(super) fn autosave_if_due(&mut self, ctx: &egui::Context) {
+        // A page that keeps the presentation takes the saves itself: a changed file is written back through it.
+        if self.host.files().saves_to_page() {
+            self.autosave_to_page(ctx);
+            return;
+        }
         if self.session.recovery_dir.is_none() {
             self.autosave = None;
             return;
@@ -36,6 +41,27 @@ impl SlideApp {
         }
         if let Some(error) = failure {
             self.set_status(format!("Couldn't save AutoRecover information: {error}"));
+        }
+    }
+
+    /// Host mode: every few seconds, write each changed presentation that has a file back through the
+    /// page. A refused save is shown in the status bar; the presentation stays changed.
+    fn autosave_to_page(&mut self, ctx: &egui::Context) {
+        const EVERY: Duration = Duration::from_secs(10);
+        let now = Instant::now();
+        if let Some(at) = self.page_autosave_at
+            && now < at
+        {
+            ctx.request_repaint_after(at - now);
+            return;
+        }
+        self.page_autosave_at = Some(now + EVERY);
+        ctx.request_repaint_after(EVERY);
+        let changed: Vec<u64> = self.session.documents().iter().filter(|d| d.is_dirty() && d.path.is_some()).map(|d| d.uid).collect();
+        for uid in changed {
+            if let super::files::SaveOutcome::Failed(reason) = self.save_document(uid) {
+                self.set_status(format!("AutoSave failed: {reason}"));
+            }
         }
     }
 

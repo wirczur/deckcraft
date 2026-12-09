@@ -153,6 +153,8 @@ pub struct SlideApp {
     #[cfg(not(target_arch = "wasm32"))]
     agents: Option<Box<agents::Agents>>,
     autosave: Option<craft::platform::autosave::Autosave>,
+    /// Host mode: when the next AutoSave through the page is due.
+    page_autosave_at: Option<std::time::Instant>,
     notices: craft::ui::notices::NoticeCenter,
     palette_open: bool,
     palette_recents: Vec<craft::ui::runtime::commands::CommandRef>,

@@ -146,6 +146,7 @@ impl SlideApp {
             #[cfg(not(target_arch = "wasm32"))]
             agents: None,
             autosave: None,
+            page_autosave_at: None,
             notices,
             palette_open: false,
             palette_recents: Vec::new(),
