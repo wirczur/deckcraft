@@ -10,7 +10,8 @@ impl SlideApp {
             self.autosave_to_page(ctx);
             return;
         }
-        if self.session.recovery_dir.is_none() {
+        // The recovery timer is std's `Instant`, which panics on wasm32; the browser has no recovery directory to write to anyway.
+        if cfg!(target_arch = "wasm32") || self.session.recovery_dir.is_none() {
             self.autosave = None;
             return;
         }
