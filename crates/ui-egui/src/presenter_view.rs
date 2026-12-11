@@ -104,8 +104,12 @@ pub fn presenter_body(ui: &mut egui::Ui, _cx: &mut BodyCx<'_>, model: &Presenter
                         .role(TypeRole::Heading)
                         .shade(if model.paused { Shade::Muted } else { Shade::Normal })
                         .show(ui);
-                    let clock = cx.env.dates().format(DateTime::from_system(std::time::SystemTime::now(), TimeZone::Local), DateStyle::TIME);
-                    Text::new(clock).shade(Shade::Muted).show(ui);
+                    // std's SystemTime panics on wasm32, so the browser shows no clock.
+                    #[cfg(not(target_arch = "wasm32"))]
+                    {
+                        let clock = cx.env.dates().format(DateTime::from_system(std::time::SystemTime::now(), TimeZone::Local), DateStyle::TIME);
+                        Text::new(clock).shade(Shade::Muted).show(ui);
+                    }
                     let template = cx.env.resolve(&Word::plain("Slide {n} of {N}").into());
                     let position = WordTemplate::new(template.as_str())
                         .fill(&[("n", &model.slide.saturating_add(1).to_string()), ("N", &model.total.to_string())]);
