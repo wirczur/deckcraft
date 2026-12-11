@@ -48,7 +48,8 @@ impl SlideApp {
     /// page. A refused save is shown in the status bar; the presentation stays changed.
     fn autosave_to_page(&mut self, ctx: &egui::Context) {
         const EVERY: Duration = Duration::from_secs(10);
-        let now = Instant::now();
+        // std's Instant panics on wasm32, so the page clock comes from web_time.
+        let now = web_time::Instant::now();
         if let Some(at) = self.page_autosave_at
             && now < at
         {
