@@ -307,6 +307,8 @@ fn office_fonts_have_substitutes() {
     assert_eq!(substitutes("Arial"), &["Liberation Sans", "Arial", "Helvetica Neue", "Helvetica", "Inter"]);
     assert_eq!(substitutes("Times New Roman"), &["Liberation Serif", "Times New Roman", "Times", "Merriweather"]);
     assert_eq!(substitutes("Georgia"), &["Merriweather", "Liberation Serif", "Georgia"]);
+    assert_eq!(substitutes("Arial Narrow")[0], "Liberation Sans Narrow");
+    assert_eq!(substitutes("Century Gothic")[0], "URW Gothic");
     assert!(substitutes("Monotype Corsiva").is_empty());
     assert!(substitutes("Monoton").is_empty());
 }
